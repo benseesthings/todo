@@ -25,7 +25,8 @@ export default function TodoInput({ onAdd }: Props) {
         aria-label="New todo"
         autoFocus
       />
-      <button type="submit" disabled={title.trim() === ''}>
+
+      <button className="add" type="submit" disabled={title.trim() === ''}>
         Add
       </button>
     </form>
