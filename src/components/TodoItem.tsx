@@ -12,6 +12,12 @@ export default function TodoItem({ todo, onToggle, onEdit, onRemove }: Props) {
   const [editing, setEditing] = useState(false)
   const [draft, setDraft] = useState(todo.title)
 
+  function startEditing() {
+    // Seed from the current title — it may have changed since mount (undo).
+    setDraft(todo.title)
+    setEditing(true)
+  }
+
   function commit() {
     const trimmed = draft.trim()
     if (trimmed === '') {
@@ -48,12 +54,14 @@ export default function TodoItem({ todo, onToggle, onEdit, onRemove }: Props) {
           onChange={(e) => setDraft(e.target.value)}
           onBlur={commit}
           onKeyDown={handleKeyDown}
+          aria-label={`Edit "${todo.title}"`}
           autoFocus
         />
       ) : (
-        <span className="title" onDoubleClick={() => setEditing(true)}>
+        // A button, not a span: editing has to be reachable by keyboard.
+        <button className="title" onClick={startEditing}>
           {todo.title}
-        </span>
+        </button>
       )}
 
       <button

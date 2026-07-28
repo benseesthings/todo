@@ -2,11 +2,22 @@ import { useMemo, useState } from 'react'
 import TodoInput from './components/TodoInput'
 import TodoList from './components/TodoList'
 import TodoFilters from './components/TodoFilters'
+import UndoToast from './components/UndoToast'
 import { useTodos } from './useTodos'
 import type { Filter } from './types'
 
 export default function App() {
-  const { todos, addTodo, toggleTodo, editTodo, removeTodo, clearCompleted } = useTodos()
+  const {
+    todos,
+    undo,
+    addTodo,
+    toggleTodo,
+    editTodo,
+    removeTodo,
+    clearCompleted,
+    undoLast,
+    dismissUndo,
+  } = useTodos()
   const [filter, setFilter] = useState<Filter>('all')
 
   const visible = useMemo(() => {
@@ -24,16 +35,27 @@ export default function App() {
 
   return (
     <main className="app">
-      <h1>Todo</h1>
+      <header className="header">
+        <h1>Todo</h1>
+        <span className="subtitle" aria-live="polite">
+          {todos.length === 0
+            ? ''
+            : remaining === 0
+              ? 'All done'
+              : `${remaining} of ${todos.length}`}
+        </span>
+      </header>
 
-      <TodoInput onAdd={addTodo} />
+      <div className="card">
+        <TodoInput onAdd={addTodo} />
 
-      <TodoList
-        todos={visible}
-        onToggle={toggleTodo}
-        onEdit={editTodo}
-        onRemove={removeTodo}
-      />
+        <TodoList
+          todos={visible}
+          onToggle={toggleTodo}
+          onEdit={editTodo}
+          onRemove={removeTodo}
+        />
+      </div>
 
       {todos.length > 0 && (
         <footer className="footer">
@@ -49,6 +71,10 @@ export default function App() {
             Clear completed
           </button>
         </footer>
+      )}
+
+      {undo !== null && (
+        <UndoToast label={undo.label} onUndo={undoLast} onDismiss={dismissUndo} />
       )}
     </main>
   )

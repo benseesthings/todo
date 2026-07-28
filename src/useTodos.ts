@@ -1,50 +1,34 @@
 import { useEffect, useReducer } from 'react'
 import { loadTodos, saveTodos } from './storage'
-import type { Todo } from './types'
+import { createState, reducer } from './todosReducer'
 
-type Action =
-  | { type: 'add'; title: string }
-  | { type: 'toggle'; id: string }
-  | { type: 'edit'; id: string; title: string }
-  | { type: 'remove'; id: string }
-  | { type: 'clearCompleted' }
-
-function reducer(todos: Todo[], action: Action): Todo[] {
-  switch (action.type) {
-    case 'add':
-      return [
-        ...todos,
-        {
-          id: crypto.randomUUID(),
-          title: action.title,
-          done: false,
-          createdAt: Date.now(),
-        },
-      ]
-    case 'toggle':
-      return todos.map((t) => (t.id === action.id ? { ...t, done: !t.done } : t))
-    case 'edit':
-      return todos.map((t) => (t.id === action.id ? { ...t, title: action.title } : t))
-    case 'remove':
-      return todos.filter((t) => t.id !== action.id)
-    case 'clearCompleted':
-      return todos.filter((t) => !t.done)
-  }
-}
+const UNDO_TIMEOUT_MS = 7000
 
 export function useTodos() {
-  const [todos, dispatch] = useReducer(reducer, undefined, loadTodos)
+  const [state, dispatch] = useReducer(reducer, undefined, () =>
+    createState(loadTodos()),
+  )
 
   useEffect(() => {
-    saveTodos(todos)
-  }, [todos])
+    saveTodos(state.todos)
+  }, [state.todos])
+
+  // An offered undo expires on its own so the toast can't linger forever.
+  useEffect(() => {
+    if (state.undo === null) return
+    const timer = setTimeout(() => dispatch({ type: 'dismissUndo' }), UNDO_TIMEOUT_MS)
+    return () => clearTimeout(timer)
+  }, [state.undo])
 
   return {
-    todos,
+    todos: state.todos,
+    undo: state.undo,
     addTodo: (title: string) => dispatch({ type: 'add', title }),
     toggleTodo: (id: string) => dispatch({ type: 'toggle', id }),
     editTodo: (id: string, title: string) => dispatch({ type: 'edit', id, title }),
     removeTodo: (id: string) => dispatch({ type: 'remove', id }),
     clearCompleted: () => dispatch({ type: 'clearCompleted' }),
+    undoLast: () => dispatch({ type: 'undo' }),
+    dismissUndo: () => dispatch({ type: 'dismissUndo' }),
   }
 }
