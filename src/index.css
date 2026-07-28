@@ -7,8 +7,8 @@
   --faint: #9ca3af;
   --border: #e8eaef;
   --border-strong: #d7dae2;
-  --accent: #5b5bd6;
-  --accent-soft: #eeeefb;
+  --accent: #7c3aed;
+  --accent-soft: #ede9fe;
   --danger: #e5484d;
 
   --radius: 14px;
@@ -32,8 +32,8 @@
     --faint: #6b7280;
     --border: #24262e;
     --border-strong: #33363f;
-    --accent: #8b8bf0;
-    --accent-soft: #1e1f33;
+    --accent: #a78bfa;
+    --accent-soft: #2b1f45;
     --danger: #f2565b;
 
     --shadow: 0 1px 2px rgb(0 0 0 / 0.3), 0 12px 32px -12px rgb(0 0 0 / 0.6);
